@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Costo de rutas Coloca Payments</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .filtros {
+            padding: 25px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .filtros-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .filtro-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
+        select, button {
+            padding: 12px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        select {
+            background: white;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        button {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-buscar {
+            grid-column: 1 / -1;
+            margin-top: 10px;
+        }
+
+        .btn-recargar {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+
+        .resultados {
+            display: none;
+            padding: 25px;
+        }
+
+        .resultados-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .opciones-container {
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .opciones-header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .opciones-body {
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .opcion {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .opcion:hover {
+            border-color: #3498db;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .opcion.seleccionada {
+            border-color: #2ecc71;
+            background: #f0fff4;
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.2);
+        }
+
+        .partner-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .opcion-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-bottom: 3px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .costo-fijo, .costo-porcentaje {
+            color: #e74c3c;
+            font-weight: 700;
+        }
+
+        .moneda-tag {
+            background: #3498db;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .resumen-ruta {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
+            border-radius: 10px;
+            border: 1px solid #c3e6cb;
+        }
+
+        .resumen-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .resumen-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .resumen-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .resumen-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .costo-total {
+            grid-column: 1 / -1;
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .costo-total-text {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .costo-total-valor {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2ecc71;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success-message {
+            background: #d1edf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid #bee5eb;
+        }
+
+        .info-message {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid #ffeaa7;
+        }
+
+        .file-info {
+            grid-column: 1 / -1;
+            font-size: 0.9rem;
+            color: #6c757d;
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px dashed #dee2e6;
+        }
+
+        @media (max-width: 768px) {
+            .resultados-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .resumen-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .filtros-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔄 Parthners Coloca Payments</h1>
+            <p class="subtitle">Costos, rutas, SLA, requisitos y mucho mas.</p>
+        </header>
+        
+        <div class="filtros">
+            <div class="filtros-grid">
+                <div class="file-info">
+                    💡 <strong>Archivo automático:</strong> El sistema busca automáticamente "Rutas.csv" en esta carpeta.
+                    <button class="btn-recargar" onclick="cargarDatos()" style="margin-left: 10px;">
+                        🔄 Recargar Datos
+                    </button>
+                </div>
+                
+                <div class="filtro-group">
+                    <label for="paisOrigen">📍 País Origen</label>
+                    <select id="paisOrigen" onchange="actualizarMonedas('origen'); actualizarPaisesDestino();">
+                        <option value="">Seleccionar país...</option>
+                    </select>
+                </div>
+                
+                <div class="filtro-group">
+                    <label for="monedaOrigen">💰 Moneda Origen</label>
+                    <select id="monedaOrigen">
+                        <option value="">Primero selecciona país</option>
+                    </select>
+                </div>
+                
+                <div class="filtro-group">
+                    <label for="paisDestino">🎯 País Destino</label>
+                    <select id="paisDestino" onchange="actualizarMonedas('destino')">
+                        <option value="">Seleccionar país...</option>
+                    </select>
+                </div>
+                
+                <div class="filtro-group">
+                    <label for="monedaDestino">💰 Moneda Destino</label>
+                    <select id="monedaDestino">
+                        <option value="">Primero selecciona país</option>
+                    </select>
+                </div>
+                
+                <div class="filtro-group">
+                    <label for="tipoCliente">👥 Tipo de Cliente</label>
+                    <select id="tipoCliente">
+                        <option value="Persona física">Persona física</option>
+                        <option value="Empresa">Empresa</option>
+                    </select>
+                </div>
+                
+                <button class="btn-buscar" onclick="cargarOpciones()">
+                    <span>🔍</span> Buscar Opciones Disponibles
+                </button>
+            </div>
+        </div>
+
+        <div class="resultados" id="resultados">
+            <!-- Aquí se mostrarán los resultados -->
+        </div>
+
+        <div class="resumen-ruta" id="resumenRuta">
+            <div class="resumen-header">
+                <span>🧮</span>
+                <h3>Resumen de tu Ruta Seleccionada</h3>
+            </div>
+            <div class="resumen-content" id="resumenContenido">
+                <!-- El contenido se generará dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let datos = [];
+        let opcionOrigenSeleccionada = null;
+        let opcionDestinoSeleccionada = null;
+        let paisesMonedas = {};
+        const ARCHIVO_CSV = 'Rutas.csv';
+
+        // Cargar datos automáticamente al iniciar
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarDatos();
+        });
+
+        // Función para cargar datos desde el archivo CSV
+        async function cargarDatos() {
+            try {
+                mostrarMensaje('⏳ Cargando datos desde Rutas.csv...', 'info');
+                
+                const response = await fetch(ARCHIVO_CSV);
+                
+                if (!response.ok) {
+                    throw new Error(`No se pudo encontrar el archivo ${ARCHIVO_CSV}`);
+                }
+                
+                const csvData = await response.text();
+                procesarCSV(csvData);
+                procesarPaisesMonedas();
+                llenarFiltros();
+                
+                mostrarMensaje(`✅ Datos cargados correctamente desde ${ARCHIVO_CSV}`, 'success');
+                
+            } catch (error) {
+                console.error('Error cargando datos:', error);
+                mostrarMensaje(`❌ Error: ${error.message}. Asegúrate de que el archivo "Rutas.csv" esté en la misma carpeta.`, 'error');
+            }
+        }
+
+        // Procesar datos CSV
+        function procesarCSV(csv) {
+            const lineas = csv.split('\n').filter(linea => linea.trim() !== '');
+            if (lineas.length === 0) {
+                throw new Error('El archivo CSV está vacío');
+            }
+            
+            // Detectar el separador (coma o tab)
+            const primeraLinea = lineas[0];
+            const separador = primeraLinea.includes('\t') ? '\t' : ',';
+            
+            const encabezados = primeraLinea.split(separador).map(h => h.trim().replace(/"/g, ''));
+            
+            datos = [];
+            
+            for (let i = 1; i < lineas.length; i++) {
+                const valores = lineas[i].split(separador).map(v => v.trim().replace(/"/g, ''));
+                const fila = {};
+                
+                encabezados.forEach((encabezado, index) => {
+                    fila[encabezado] = valores[index] || '';
+                });
+                
+                // Solo agregar si tiene datos válidos
+                if (fila.Partner && fila.País && fila.Tipo) {
+                    datos.push(fila);
+                }
+            }
+            
+            console.log('Datos cargados desde CSV:', datos);
+            console.log('Total de registros:', datos.length);
+        }
+
+        // Procesar las relaciones país-moneda
+        function procesarPaisesMonedas() {
+            paisesMonedas = {};
+            
+            datos.forEach(item => {
+                const pais = item.País;
+                const moneda = item.Moneda;
+                
+                if (pais && moneda) {
+                    if (!paisesMonedas[pais]) {
+                        paisesMonedas[pais] = new Set();
+                    }
+                    paisesMonedas[pais].add(moneda);
+                }
+            });
+            
+            // Convertir Sets a Arrays
+            for (let pais in paisesMonedas) {
+                paisesMonedas[pais] = Array.from(paisesMonedas[pais]).sort();
+            }
+            
+            console.log('Relaciones país-moneda:', paisesMonedas);
+        }
+
+        // Actualizar países destino excluyendo el país origen seleccionado
+        function actualizarPaisesDestino() {
+            const paisOrigenSelect = document.getElementById('paisOrigen');
+            const paisDestinoSelect = document.getElementById('paisDestino');
+            
+            const paisOrigenSeleccionado = paisOrigenSelect.value;
+            
+            // Limpiar select de países destino
+            paisDestinoSelect.innerHTML = '<option value="">Seleccionar país...</option>';
+            
+            // Obtener todos los países disponibles
+            const paises = Object.keys(paisesMonedas).sort();
+            
+            // Agregar países disponibles excluyendo el país de origen
+            paises.forEach(pais => {
+                if (pais !== paisOrigenSeleccionado) {
+                    const option = document.createElement('option');
+                    option.value = pais;
+                    option.textContent = pais;
+                    paisDestinoSelect.appendChild(option);
+                }
+            });
+            
+            // Resetear moneda destino
+            document.getElementById('monedaDestino').innerHTML = '<option value="">Primero selecciona país</option>';
+        }
+
+        // Actualizar monedas disponibles según el país seleccionado
+        function actualizarMonedas(tipo) {
+            const paisSelect = tipo === 'origen' ? document.getElementById('paisOrigen') : document.getElementById('paisDestino');
+            const monedaSelect = tipo === 'origen' ? document.getElementById('monedaOrigen') : document.getElementById('monedaDestino');
+            
+            const paisSeleccionado = paisSelect.value;
+            
+            // Limpiar select de monedas
+            monedaSelect.innerHTML = '<option value="">Cualquier moneda</option>';
+            
+            if (paisSeleccionado && paisesMonedas[paisSeleccionado]) {
+                // Agregar monedas disponibles para este país
+                paisesMonedas[paisSeleccionado].forEach(moneda => {
+                    const option = document.createElement('option');
+                    option.value = moneda;
+                    option.textContent = moneda;
+                    monedaSelect.appendChild(option);
+                });
+            }
+        }
+
+        // Mostrar mensaje
+        function mostrarMensaje(mensaje, tipo) {
+            // Remover mensajes anteriores
+            const mensajesAnteriores = document.querySelectorAll('.success-message, .error-message, .info-message');
+            mensajesAnteriores.forEach(msg => msg.remove());
+            
+            const mensajeDiv = document.createElement('div');
+            mensajeDiv.className = tipo === 'success' ? 'success-message' : 
+                                  tipo === 'error' ? 'error-message' : 'info-message';
+            mensajeDiv.innerHTML = mensaje;
+            
+            const filtros = document.querySelector('.filtros');
+            filtros.insertBefore(mensajeDiv, filtros.querySelector('.filtros-grid'));
+            
+            // Auto-remover después de 5 segundos (excepto errores)
+            if (tipo !== 'error') {
+                setTimeout(() => {
+                    if (mensajeDiv.parentNode) {
+                        mensajeDiv.remove();
+                    }
+                }, 5000);
+            }
+        }
+
+        // Llenar filtros con opciones disponibles
+        function llenarFiltros() {
+            if (datos.length === 0) {
+                mostrarMensaje('ℹ️ No hay datos cargados.', 'info');
+                return;
+            }
+            
+            const paises = Object.keys(paisesMonedas).sort();
+            
+            const paisOrigenSelect = document.getElementById('paisOrigen');
+            const paisDestinoSelect = document.getElementById('paisDestino');
+            
+            // Limpiar selects
+            paisOrigenSelect.innerHTML = '<option value="">Seleccionar país...</option>';
+            paisDestinoSelect.innerHTML = '<option value="">Seleccionar país...</option>';
+            
+            // Llenar países origen
+            paises.forEach(pais => {
+                const option = document.createElement('option');
+                option.value = pais;
+                option.textContent = pais;
+                paisOrigenSelect.appendChild(option);
+            });
+            
+            // Resetear monedas
+            document.getElementById('monedaOrigen').innerHTML = '<option value="">Primero selecciona país</option>';
+            document.getElementById('monedaDestino').innerHTML = '<option value="">Primero selecciona país</option>';
+        }
+
+        // Cargar opciones basadas en los filtros seleccionados
+        function cargarOpciones() {
+            if (datos.length === 0) {
+                mostrarMensaje('❌ No hay datos cargados. Verifica que el archivo "Rutas.csv" esté en la carpeta.', 'error');
+                return;
+            }
+            
+            const paisOrigen = document.getElementById('paisOrigen').value;
+            const monedaOrigen = document.getElementById('monedaOrigen').value;
+            const paisDestino = document.getElementById('paisDestino').value;
+            const monedaDestino = document.getElementById('monedaDestino').value;
+            const tipoCliente = document.getElementById('tipoCliente').value;
+            
+            if (!paisOrigen || !paisDestino) {
+                alert('Por favor, selecciona al menos un país de origen y un país de destino.');
+                return;
+            }
+            
+            // Mostrar sección de resultados
+            const resultados = document.getElementById('resultados');
+            resultados.style.display = 'block';
+            document.getElementById('resumenRuta').style.display = 'none';
+            
+            // Resetear selecciones
+            opcionOrigenSeleccionada = null;
+            opcionDestinoSeleccionada = null;
+            
+            // CORRECCIÓN: Moneda origen = Pay In, Moneda destino = Pay Out
+            const opcionesOrigen = datos.filter(item => 
+                item.País === paisOrigen && 
+                item.Tipo === 'Pay In' &&  // CORREGIDO: Pay In para origen
+                item['Tipo de cliente'] === tipoCliente &&
+                (monedaOrigen === '' || item.Moneda === monedaOrigen)
+            );
+            
+            const opcionesDestino = datos.filter(item => 
+                item.País === paisDestino && 
+                item.Tipo === 'Pay Out' &&  // CORREGIDO: Pay Out para destino
+                item['Tipo de cliente'] === tipoCliente &&
+                (monedaDestino === '' || item.Moneda === monedaDestino)
+            );
+            
+            // Mostrar resultados
+            let html = `
+                <div class="resultados-grid">
+                    <div class="opciones-container">
+                        <div class="opciones-header">
+                            <span>📤</span>
+                            <h3>Pay In - Opciones para Recibir en ${paisOrigen}</h3>
+                            <small>(${opcionesOrigen.length} opciones)</small>
+                        </div>
+                        <div class="opciones-body" id="opcionesOrigen">
+                            ${mostrarOpcionesHTML(opcionesOrigen, 'origen')}
+                        </div>
+                    </div>
+                    
+                    <div class="opciones-container">
+                        <div class="opciones-header">
+                            <span>📥</span>
+                            <h3>Pay Out - Opciones para Enviar desde ${paisDestino}</h3>
+                            <small>(${opcionesDestino.length} opciones)</small>
+                        </div>
+                        <div class="opciones-body" id="opcionesDestino">
+                            ${mostrarOpcionesHTML(opcionesDestino, 'destino')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            resultados.innerHTML = html;
+        }
+
+        // Generar HTML para las opciones (SOLO 3 CAMPOS)
+        function mostrarOpcionesHTML(opciones, tipo) {
+            if (opciones.length === 0) {
+                return '<div class="error-message">No se encontraron opciones para los filtros seleccionados.</div>';
+            }
+            
+            let html = '';
+            
+            opciones.forEach((opcion, index) => {
+                // SOLO MOSTRAR: Costo Fijo, Costo % y SLA
+                const costoFijo = opcion['Costo Fijo'] || 'No especificado';
+                const costoPorcentaje = opcion['Costo %'] || 'No especificado';
+                const sla = opcion['SLA'] || 'No especificado';
+                
+                html += `
+                    <div class="opcion" onclick="seleccionarOpcion(${index}, '${tipo}')" id="opcion-${tipo}-${index}">
+                        <div class="partner-name">${opcion.Partner}</div>
+                        <div class="moneda-tag">${opcion.Moneda}</div>
+                        <div class="opcion-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Costo Fijo:</span>
+                                <span class="detail-value costo-fijo">${costoFijo}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Costo %:</span>
+                                <span class="detail-value costo-porcentaje">${costoPorcentaje}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">SLA:</span>
+                                <span class="detail-value">${sla}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            return html;
+        }
+
+        // Seleccionar una opción (origen o destino) - CORREGIDA
+        function seleccionarOpcion(index, tipo) {
+            const paisOrigen = document.getElementById('paisOrigen').value;
+            const monedaOrigen = document.getElementById('monedaOrigen').value;
+            const paisDestino = document.getElementById('paisDestino').value;
+            const monedaDestino = document.getElementById('monedaDestino').value;
+            const tipoCliente = document.getElementById('tipoCliente').value;
+            
+            // Obtener opciones filtradas
+            let opciones;
+            if (tipo === 'origen') {
+                opciones = datos.filter(item => 
+                    item.País === paisOrigen && 
+                    item.Tipo === 'Pay In' &&  // CORREGIDO
+                    item['Tipo de cliente'] === tipoCliente &&
+                    (monedaOrigen === '' || item.Moneda === monedaOrigen)
+                );
+                opcionOrigenSeleccionada = opciones[index];
+                
+                // Remover selección anterior y aplicar nueva
+                document.querySelectorAll('#opcionesOrigen .opcion').forEach(op => {
+                    op.classList.remove('seleccionada');
+                });
+                const elemento = document.getElementById(`opcion-${tipo}-${index}`);
+                if (elemento) elemento.classList.add('seleccionada');
+            } else {
+                opciones = datos.filter(item => 
+                    item.País === paisDestino && 
+                    item.Tipo === 'Pay Out' &&  // CORREGIDO
+                    item['Tipo de cliente'] === tipoCliente &&
+                    (monedaDestino === '' || item.Moneda === monedaDestino)
+                );
+                opcionDestinoSeleccionada = opciones[index];
+                
+                // Remover selección anterior y aplicar nueva
+                document.querySelectorAll('#opcionesDestino .opcion').forEach(op => {
+                    op.classList.remove('seleccionada');
+                });
+                const elemento = document.getElementById(`opcion-${tipo}-${index}`);
+                if (elemento) elemento.classList.add('seleccionada');
+            }
+            
+            // Si ambas opciones están seleccionadas, mostrar resumen
+            if (opcionOrigenSeleccionada && opcionDestinoSeleccionada) {
+                mostrarResumen();
+            }
+        }
+
+        // Función para calcular SLA combinado
+        function calcularSLACombinado(slaOrigen, slaDestino) {
+            // Extraer números de T+X horas
+            const numeroOrigen = slaOrigen ? parseInt(slaOrigen.replace('T+', '').replace(' horas', '')) || 0 : 0;
+            const numeroDestino = slaDestino ? parseInt(slaDestino.replace('T+', '').replace(' horas', '')) || 0 : 0;
+            
+            // Sumar los tiempos
+            const totalHoras = numeroOrigen + numeroDestino;
+            
+            return `T+${totalHoras}`;
+        }
+
+        // Mostrar resumen de la ruta seleccionada - CON TODAS LAS COLUMNAS
+        function mostrarResumen() {
+            const resumenContenido = document.getElementById('resumenContenido');
+            const resumenRuta = document.getElementById('resumenRuta');
+            
+            // Obtener valores numéricos para cálculos
+            const costoFijoOrigen = extraerValorNumerico(opcionOrigenSeleccionada['Costo Fijo']) || 0;
+            const costoPorcentajeOrigen = extraerValorNumerico(opcionOrigenSeleccionada['Costo %']) || 0;
+            
+            const costoFijoDestino = extraerValorNumerico(opcionDestinoSeleccionada['Costo Fijo']) || 0;
+            const costoPorcentajeDestino = extraerValorNumerico(opcionDestinoSeleccionada['Costo %']) || 0;
+            
+            // Calcular totales
+            const costoFijoTotal = costoFijoOrigen + costoFijoDestino;
+            const costoPorcentajeTotal = costoPorcentajeOrigen + costoPorcentajeDestino;
+            
+            // Calcular SLA combinado
+            const slaCombinado = calcularSLACombinado(
+                opcionOrigenSeleccionada['SLA'], 
+                opcionDestinoSeleccionada['SLA']
+            );
+            
+            // Calcular costo total para un monto de ejemplo de $1000
+            const montoEjemplo = 1000;
+            const costoTotal = costoFijoTotal + (montoEjemplo * costoPorcentajeTotal / 100);
+            
+            let html = `
+                <div class="resumen-section">
+                    <div class="resumen-title">📤 Pay In - Origen (${opcionOrigenSeleccionada.País})</div>
+            `;
+            
+            // Mostrar TODAS las columnas del origen en el resumen
+            Object.keys(opcionOrigenSeleccionada).forEach(columna => {
+                if (opcionOrigenSeleccionada[columna] && opcionOrigenSeleccionada[columna] !== '') {
+                    html += `
+                        <div class="detail-item">
+                            <span class="detail-label">${columna}:</span>
+                            <span class="detail-value">${opcionOrigenSeleccionada[columna]}</span>
+                        </div>
+                    `;
+                }
+            });
+            
+            html += `
+                </div>
+                
+                <div class="resumen-section">
+                    <div class="resumen-title">📥 Pay Out - Destino (${opcionDestinoSeleccionada.País})</div>
+            `;
+            
+            // Mostrar TODAS las columnas del destino en el resumen
+            Object.keys(opcionDestinoSeleccionada).forEach(columna => {
+                if (opcionDestinoSeleccionada[columna] && opcionDestinoSeleccionada[columna] !== '') {
+                    html += `
+                        <div class="detail-item">
+                            <span class="detail-label">${columna}:</span>
+                            <span class="detail-value">${opcionDestinoSeleccionada[columna]}</span>
+                        </div>
+                    `;
+                }
+            });
+            
+            html += `
+                </div>
+                
+                <div class="costo-total">
+                    <div class="costo-total-text">💰 Resumen de la Ruta Combinada</div>
+                    <div style="margin: 15px 0;">
+                        <strong>Costo Fijo Total:</strong> $${costoFijoTotal.toFixed(2)}<br>
+                        <strong>Costo % Total:</strong> ${costoPorcentajeTotal.toFixed(2)}%<br>
+                        <strong>SLA Combinado:</strong> ${slaCombinado}
+                    </div>
+                    <div class="costo-total-text">Costo Total Estimado para $${montoEjemplo}:</div>
+                    <div class="costo-total-valor">$${costoTotal.toFixed(2)}</div>
+                </div>
+            `;
+            
+            resumenContenido.innerHTML = html;
+            resumenRuta.style.display = 'block';
+            
+            // Desplazar hacia el resumen
+            resumenRuta.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Función auxiliar para extraer valores numéricos de strings
+        function extraerValorNumerico(valor) {
+            if (!valor || valor === '-' || valor === 'No especificado') return 0;
+            
+            // Extraer número de string (ej: "USD 2.5" -> 2.5, "2.00%" -> 2.00)
+            const numero = parseFloat(valor.replace(/[^\d.-]/g, ''));
+            return isNaN(numero) ? 0 : numero;
+        }
+    </script>
+</body>
+</html>
