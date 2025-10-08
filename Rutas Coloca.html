@@ -361,7 +361,7 @@
         <div class="filtros">
             <div class="filtros-grid">
                 <div class="file-info">
-                    💡 <strong>Archivo automático:</strong> El sistema busca automáticamente "Rutas.csv" en esta carpeta.
+                    💡 <strong>Archivo desde GitHub:</strong> El sistema carga automáticamente los datos desde el repositorio.
                     <button class="btn-recargar" onclick="cargarDatos()" style="margin-left: 10px;">
                         🔄 Recargar Datos
                     </button>
@@ -430,22 +430,25 @@
         let opcionOrigenSeleccionada = null;
         let opcionDestinoSeleccionada = null;
         let paisesMonedas = {};
-        const ARCHIVO_CSV = 'Rutas.csv';
 
         // Cargar datos automáticamente al iniciar
         document.addEventListener('DOMContentLoaded', function() {
             cargarDatos();
         });
 
-        // Función para cargar datos desde el archivo CSV
+        // Función MODIFICADA para cargar datos desde GitHub RAW
         async function cargarDatos() {
             try {
-                mostrarMensaje('⏳ Cargando datos desde Rutas.csv...', 'info');
+                mostrarMensaje('⏳ Cargando datos desde GitHub...', 'info');
                 
-                const response = await fetch(ARCHIVO_CSV);
+                // URL de tu CSV en GitHub RAW
+                const csvUrl = 'https://raw.githubusercontent.com/Mauricio-Coloca/RUTAS-Y-COSTOS/main/Rutas.csv';
+                
+                // Hacer fetch a la URL RAW
+                const response = await fetch(csvUrl);
                 
                 if (!response.ok) {
-                    throw new Error(`No se pudo encontrar el archivo ${ARCHIVO_CSV}`);
+                    throw new Error('No se pudo cargar el archivo CSV desde GitHub');
                 }
                 
                 const csvData = await response.text();
@@ -453,11 +456,11 @@
                 procesarPaisesMonedas();
                 llenarFiltros();
                 
-                mostrarMensaje(`✅ Datos cargados correctamente desde ${ARCHIVO_CSV}`, 'success');
+                mostrarMensaje('✅ Datos cargados correctamente desde GitHub', 'success');
                 
             } catch (error) {
                 console.error('Error cargando datos:', error);
-                mostrarMensaje(`❌ Error: ${error.message}. Asegúrate de que el archivo "Rutas.csv" esté en la misma carpeta.`, 'error');
+                mostrarMensaje('❌ Error: ' + error.message, 'error');
             }
         }
 
@@ -622,7 +625,7 @@
         // Cargar opciones basadas en los filtros seleccionados
         function cargarOpciones() {
             if (datos.length === 0) {
-                mostrarMensaje('❌ No hay datos cargados. Verifica que el archivo "Rutas.csv" esté en la carpeta.', 'error');
+                mostrarMensaje('❌ No hay datos cargados. Verifica que el archivo CSV esté disponible.', 'error');
                 return;
             }
             
