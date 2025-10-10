@@ -359,9 +359,10 @@ Virtualcloudworld,Guatemala,USD,Pay In,Persona física,0,0.50%,,
 Virtualcloudworld,Guatemala,USD,Pay In,Empresa,0,0.50%,,
 Virtualcloudworld,Guatemala,USD,Pay Out,Persona física,0,0.50%,,
 Virtualcloudworld,Guatemala,USD,Pay Out,Empresa,0,0.50%,,
-Virtualcloudworld,Guatemala,GTQ,Pay In,Persona física,,1.0%,,
-Virtualcloudworld,Guatemala,GTQ,Pay In,Empresa,,1.0%,,
-Virtualcloudworld,Guatemala,GTQ,Pay Out,Persona física,,1.0%,,
-Virtualcloudworld,Guatemala,GTQ,Pay Out,Empresa,,1.0%,,
+Virtualcloudworld,Guatemala,GTQ,Pay In,Persona física,0,1.0%,,
+Virtualcloudworld,Guatemala,GTQ,Pay In,Empresa,0,1.0%,,
+Virtualcloudworld,Guatemala,GTQ,Pay Out,Persona física,0,1.0%,,
+Virtualcloudworld,Guatemala,GTQ,Pay Out,Empresa,0,1.0%,,
+
 
 
